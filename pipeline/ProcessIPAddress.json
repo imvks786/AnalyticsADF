@@ -1,0 +1,201 @@
+{
+	"name": "ProcessIPAddress",
+	"properties": {
+		"activities": [
+			{
+				"name": "GeParFile",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "ParquetSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "ParquetReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "GetIPParquet",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEach",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "GeParFile",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('GeParFile').output.value",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "FetchAPI",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "JsonSource",
+									"storeSettings": {
+										"type": "HttpReadSettings",
+										"requestMethod": "GET"
+									},
+									"formatSettings": {
+										"type": "JsonReadSettings"
+									}
+								},
+								"sink": {
+									"type": "AzureMySqlSink",
+									"writeBatchSize": 10000,
+									"writeBatchTimeout": "00:00:30"
+								},
+								"enableStaging": false,
+								"translator": {
+									"type": "TabularTranslator",
+									"mappings": [
+										{
+											"source": {
+												"path": "$['country']"
+											},
+											"sink": {
+												"name": "country",
+												"type": "String"
+											}
+										},
+										{
+											"source": {
+												"path": "$['countryCode']"
+											},
+											"sink": {
+												"name": "countryCode",
+												"type": "String"
+											}
+										},
+										{
+											"source": {
+												"path": "$['region']"
+											},
+											"sink": {
+												"name": "region",
+												"type": "String"
+											}
+										},
+										{
+											"source": {
+												"path": "$['regionName']"
+											},
+											"sink": {
+												"name": "regionName",
+												"type": "String"
+											}
+										},
+										{
+											"source": {
+												"path": "$['city']"
+											},
+											"sink": {
+												"name": "city",
+												"type": "String"
+											}
+										},
+										{
+											"source": {
+												"path": "$['lat']"
+											},
+											"sink": {
+												"name": "lat",
+												"type": "Decimal"
+											}
+										},
+										{
+											"source": {
+												"path": "$['lon']"
+											},
+											"sink": {
+												"name": "lon",
+												"type": "Decimal"
+											}
+										},
+										{
+											"source": {
+												"path": "$['timezone']"
+											},
+											"sink": {
+												"name": "timezone",
+												"type": "String"
+											}
+										},
+										{
+											"source": {
+												"path": "$['query']"
+											},
+											"sink": {
+												"name": "ip_address"
+											}
+										}
+									]
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "LS_API",
+									"type": "DatasetReference",
+									"parameters": {
+										"ip_address": {
+											"value": "@concat(\n  '/json/',\n  split(\n    coalesce(string(item().ip_address),''),\n    ':'\n  )[0]\n)",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "ip_geo",
+									"type": "DatasetReference"
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"variables": {
+			"ip_address": {
+				"type": "String"
+			}
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-01-12T06:17:48Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

@@ -1,0 +1,103 @@
+{
+	"name": "SQLtoTransformation",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "GetTechStackParquet",
+						"type": "DatasetReference"
+					},
+					"name": "FromADLS"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "techstack",
+						"type": "DatasetReference"
+					},
+					"name": "StoreTechStacksToDB"
+				}
+			],
+			"transformations": [
+				{
+					"name": "TechStacks"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          site_id as string,",
+				"          user_agent as string,",
+				"          platform as string,",
+				"          screen_size as string,",
+				"          created_at as timestamp",
+				"     ),",
+				"     allowSchemaDrift: false,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false,",
+				"     format: 'parquet') ~> FromADLS",
+				"FromADLS derive(Browser = case(\r",
+				"    instr(user_agent,'Chrome') > 0, 'Chrome',   instr(user_agent,'Firefox') > 0, 'Firefox',   instr(user_agent,'Edg') > 0, 'Edge',   instr(user_agent,'Safari') > 0 && instr(user_agent,'Chrome') == 0, 'Safari',   'Other' ),",
+				"          BrowserVersion = iif(\r",
+				"    instr(user_agent,'Chrome/') > 0,   \r",
+				"    split(split(user_agent,'Chrome/')[1],' ')[0],   \r",
+				"    'NULL'\r",
+				"),",
+				"          OS = case(   instr(user_agent,'Windows NT') > 0, 'Windows',   instr(user_agent,'Android') > 0, 'Android',   instr(user_agent,'iPhone') > 0 || instr(user_agent,'iPad') > 0, 'iOS',   instr(user_agent,'Mac OS X') > 0, 'macOS',   instr(user_agent,'Linux') > 0, 'Linux',   'Other' ),",
+				"          OSVersion = case(\r",
+				"  instr(user_agent,'Windows NT 10.0') > 0, '11',\r",
+				"  instr(user_agent,'Windows NT 6.3') > 0, '8.1',\r",
+				"  instr(user_agent,'Windows NT 6.2') > 0, '8',\r",
+				"  instr(user_agent,'Windows NT 6.1') > 0, '7',\r",
+				"  instr(user_agent,'Windows NT 6.0') > 0, 'Vista',\r",
+				"  instr(user_agent,'Windows NT 5.1') > 0, 'XP',\r",
+				"  \"NULL\"\r",
+				"),",
+				"          DeviceCat = case(\r",
+				"  instr(user_agent,'Mobile') > 0 || instr(user_agent,'Android') > 0, 'Mobile',\r",
+				"  instr(user_agent,'iPad') > 0, 'Tablet',\r",
+				"  'Desktop'\r",
+				"),",
+				"          Platform = case(\r",
+				"  platform == 'Win32', 'Windows',\r",
+				"  instr(platform,'Mac') > 0, 'macOS',\r",
+				"  instr(platform,'Linux') > 0, 'Linux',\r",
+				"  'Other'\r",
+				"),",
+				"          screen_size = screen_size) ~> TechStacks",
+				"TechStacks sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          id as integer,",
+				"          site_id as string,",
+				"          Browser as string,",
+				"          BrowserVersion as string,",
+				"          DeviceCat as string,",
+				"          ScreenRes as string,",
+				"          Platform as string,",
+				"          OS as string,",
+				"          OSVersion as string,",
+				"          created_at as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     mapColumn(",
+				"          site_id,",
+				"          Browser,",
+				"          BrowserVersion,",
+				"          DeviceCat,",
+				"          Platform,",
+				"          OS,",
+				"          OSVersion,",
+				"          created_at,",
+				"          ScreenRes = screen_size",
+				"     )) ~> StoreTechStacksToDB"
+			]
+		}
+	}
+}

@@ -1,0 +1,27 @@
+{
+	"name": "LS_API",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_IP_API",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"ip_address": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "HttpServerLocation",
+				"relativeUrl": {
+					"value": "@dataset().ip_address",
+					"type": "Expression"
+				}
+			}
+		},
+		"schema": {}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

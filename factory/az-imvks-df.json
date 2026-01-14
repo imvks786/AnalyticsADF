@@ -1,0 +1,15 @@
+{
+	"name": "az-imvks-df",
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned,UserAssigned",
+		"principalId": "0eb865a4-dcf2-4f37-a6f4-01f5d37ea509",
+		"tenantId": "e030dae2-82b1-471f-b41f-f0e3fb306443",
+		"userAssignedIdentities": {
+			"/subscriptions/4e59ec1d-18e7-43da-9524-a0e25aa4cebd/resourcegroups/imvks-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/Databricks": {
+				"clientId": "0b52d3c5-73bc-4e79-98f5-4a592d62c663",
+				"principalId": "e5b65368-3c4d-40af-80ea-69b3ead71861"
+			}
+		}
+	}
+}

@@ -1,0 +1,43 @@
+{
+	"name": "GetTechStackParquet",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ADLS",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Parquet",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "techstack.parquet",
+				"folderPath": "Bronze/techstack",
+				"fileSystem": "analytics"
+			},
+			"compressionCodec": "snappy"
+		},
+		"schema": [
+			{
+				"name": "site_id",
+				"type": "UTF8"
+			},
+			{
+				"name": "user_agent",
+				"type": "UTF8"
+			},
+			{
+				"name": "platform",
+				"type": "UTF8"
+			},
+			{
+				"name": "screen_size",
+				"type": "UTF8"
+			},
+			{
+				"name": "created_at",
+				"type": "INT96"
+			}
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

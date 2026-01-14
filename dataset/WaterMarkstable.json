@@ -1,0 +1,29 @@
+{
+	"name": "WaterMarkstable",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "AZ_MYSQL",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureMySqlTable",
+		"schema": [
+			{
+				"name": "tbl_name",
+				"type": "varchar",
+				"precision": 0,
+				"scale": 0
+			},
+			{
+				"name": "last_watermark",
+				"type": "datetime",
+				"precision": 0,
+				"scale": 0
+			}
+		],
+		"typeProperties": {
+			"tableName": "watermark"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}
