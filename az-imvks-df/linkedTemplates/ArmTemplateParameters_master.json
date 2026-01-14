@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "az-imvks-df"
+		},
+		"ADLS_accountKey": {
+			"value": ""
+		},
+		"AZ_MYSQL_connectionString": {
+			"value": ""
+		},
+		"AzureDatabricks_accessToken": {
+			"value": ""
+		},
+		"ADLS_properties_typeProperties_url": {
+			"value": "https://imvkstorage.dfs.core.windows.net/"
+		},
+		"AzureDatabricks_properties_typeProperties_existingClusterId": {
+			"value": "0102-183125-80xah1nm"
+		},
+		"LS_IP_API_properties_typeProperties_url": {
+			"value": "http://ip-api.com"
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}
